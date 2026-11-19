@@ -106,16 +106,41 @@ class Barbarian(Player): #barbarian class and stats with specific actions
             self.raging = False
             print("The rage subsides and you return to normal. ")
 
-class Goblin: #monster class and stats
+class Monster:
 
-    def __init__(self):
-        self.name = "Goblin"
-        self.hp = 35
-        self.attack = 12
-        self.defense = 2
+    def __init__(self, name, hp, attack, defense):
+        self.name = name
+        self.hp = hp
+        self.max_hp = hp
+        self.attack = attack
+        self.defense = defense
 
     def is_alive(self):
         return self.hp > 0
+
+class Goblin(Monster): #monster class and stats
+
+    def __init__(self, name):
+        super().__init__(name, hp=20, attack=20, defense=10)
+        self.class_name = "Goblin"
+
+class Dragon(Monster):
+
+    def __init__(self, name):
+        super().__init__(name, hp=200, attack=200, defense=100)
+        self.class_name = "Dragon"
+
+class Slime(Monster):
+
+    def __init__(self, name):
+        super().__init__(name, hp=20, attack=10, defense=50)
+        self.class_name = "Slime"
+
+class Skeleton(Monster):    
+
+    def __init__(self, name):
+        super().__init__(name, hp=20, attack=40, defense=0)
+        self.class_name = "Skeleton"
 
 def invalid(): #function for when an option is invalid
     print("INVALID OPTION!! ")
@@ -138,7 +163,6 @@ def choose_class(hero_name): #choosing heros class
             return Barbarian(hero_name)
         else:
             invalid()
-
 
 def run_combat(player, enemy): #combat loop
 
@@ -224,7 +248,7 @@ def run_combat(player, enemy): #combat loop
 
 
 def generate_random_events(): #function to generate random events 
-    events = ["monster", "treasure", "empty"]
+    events = ["monster", "treasure", "empty", "shop"]
     return random.choice(events)
 
 

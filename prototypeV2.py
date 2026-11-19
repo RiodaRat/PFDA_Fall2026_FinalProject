@@ -1,4 +1,5 @@
 import random
+import time
 
 #this is where I will be prototyping my code up until the final version
 
@@ -108,39 +109,56 @@ class Barbarian(Player): #barbarian class and stats with specific actions
 
 class Monster:
 
-    def __init__(self, name, hp, attack, defense):
+    def __init__(self, name, hp, attack, defense, gold_reward, intro_text):
         self.name = name
         self.hp = hp
         self.max_hp = hp
         self.attack = attack
         self.defense = defense
+        self.gold_reward = gold_reward
+        self.intro_text = intro_text
 
     def is_alive(self):
         return self.hp > 0
 
+
 class Goblin(Monster): #monster class and stats
 
-    def __init__(self, name):
-        super().__init__(name, hp=20, attack=20, defense=10)
-        self.class_name = "Goblin"
+    def __init__(self):
+        super().__init__(name="Goblin", hp=20, attack=12, defense=5, gold_reward=10, 
+        intro_text="A scrappy Goblin blocks your path! "
+        )
 
+  
 class Dragon(Monster):
 
-    def __init__(self, name):
-        super().__init__(name, hp=200, attack=200, defense=100)
-        self.class_name = "Dragon"
+    def __init__(self):
+        super().__init__(name="Dragon", hp=200, attack=200, defense=200,
+        gold_reward=200
+        intro_text="A Terrifiying Dragon Looms over you. "
+        )
+
+
 
 class Slime(Monster):
 
-    def __init__(self, name):
-        super().__init__(name, hp=20, attack=10, defense=50)
-        self.class_name = "Slime"
+    def __init__(self):
+        super().__init__(name="Slime", hp=20, attack=5, defense=30
+        gold_reward=20
+        intro_text="A Gooey Slime blocks your path. "
+        )
 
-class Skeleton(Monster):    
 
-    def __init__(self, name):
-        super().__init__(name, hp=20, attack=40, defense=0)
-        self.class_name = "Skeleton"
+
+class Skeleton(Monster):
+
+    def __init__(self):
+        super().__init__(name="Skeleton", hp=20, attack=20, defense=0
+        gold_reward=30
+        intro_text="A Skeleton blocks your path. "
+        )
+
+
 
 def invalid(): #function for when an option is invalid
     print("INVALID OPTION!! ")
@@ -164,6 +182,12 @@ def choose_class(hero_name): #choosing heros class
         else:
             invalid()
 
+def get_random_enemy():
+    enemy_pool = [Goblin, Skeleton, Slime, Dragon]
+    weights = [41, 32, 22, 5]
+    chosen_enemy = random.choices(enemy_pool, weights=weights, k=1)[0]
+    return chosen_enemy
+
 def run_combat(player, enemy): #combat loop
 
     #changing my combat loop out of the play game function and into its own seperate function
@@ -171,6 +195,7 @@ def run_combat(player, enemy): #combat loop
     print(f"\nA wild {enemy.name} blocks your path! ")
 
     while enemy.is_alive() and player.is_alive():
+        print("n\ ")
         print("----------------------------------------------------------")
         print(f"   COMBAT!! {player.name} (HP: {player.hp}/{player.max_hp}) VS {enemy.name} (HP: {enemy.hp}/{enemy.max_hp})   ")
         print("----------------------------------------------------------")
@@ -247,9 +272,34 @@ def run_combat(player, enemy): #combat loop
                 invalid()
 
 
-def generate_random_events(): #function to generate random events 
-    events = ["monster", "treasure", "empty", "shop"]
-    return random.choice(events)
+def trigger_random_event(player): #function to generate random events 
+    event_type = random.choices(["enemy", "treasure", "trap", "shop"],
+    weights=[50, 20, 15, 15], k=1
+    )[0]
+
+    if event_type == "enemy":
+        enemy = get_random_enemy()
+        print(f"AMBUSH!! {enemy.intro_text}")
+        run_combat(player, enemy)
+
+    elif event_type == "treasure":
+        found_gold = random.randint(15,45)
+        player.gold += found_gold
+        print(f"\nYou found {found_gold} gold!!! ")
+        print()
+
+    elif event_type == "trap":
+        trap_dmg = random.randint(5, 15)
+        player.hp -= trap_dmg
+        print(f"\nOH NOOO! You fell into a trap and took {trap_dmg} Points of damage. ")
+
+    elif event_type == "shop":
+        print(f"\nYou find a shop offering you items to trade. ")
+
+
+def march_through_dungeon(player, goal_distance=200):
+    distance = 0
+    
 
 
 def play_game(): #main game loop

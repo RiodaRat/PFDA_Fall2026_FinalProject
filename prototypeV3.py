@@ -118,7 +118,7 @@ class Barbarian(Player): #barbarian class and stats with specific actions
 #monster classes
 class Monster:
 
-    def __init__(self, name, hp, attack, defense, gold_reward, intro_text):
+    def __init__(self, name, hp, attack, defense, gold_reward, intro_text, ascii_art=""):
         self.name = name
         self.hp = hp
         self.max_hp = hp
@@ -126,6 +126,7 @@ class Monster:
         self.defense = defense
         self.gold_reward = gold_reward
         self.intro_text = intro_text
+        self.ascii_art = ascii_art
 
     def is_alive(self):
         return self.hp > 0
@@ -133,31 +134,80 @@ class Monster:
 class Goblin(Monster): #monster class and stats
 
     def __init__(self):
+        art = r"""
+         ,      ,
+        /(.-""-.)\
+    |\  \/      \/  /|
+    | \ / =.  .= \ / |
+    \( \   o\/o   / )/
+     \_, '-/  \-' ,_/
+       /   \__/   \
+       \ \__/\__/ /
+     ___\ \|--|/ /___
+   /`    \      /    `\
+        """
         super().__init__(name="Goblin", hp=20, attack=12, defense=5, gold_reward=10, 
-        intro_text="A scrappy Goblin blocks your path! "
+        intro_text="A scrappy Goblin blocks your path! ", ascii_art=art
         )
 
 class Dragon(Monster):
 
     def __init__(self):
+        art = r"""
+      \****__              ____                                              
+         |    *****\_      --/ *\-__                                          
+         /_          (_    ./ ,/----'                                         
+Art by     \__         (_./  /                                                
+ Ironwing     \__           \___----^__                                       
+               _/   _                  \                                      
+        |    _/  __/ )\"\ _____         *\                                    
+        |\__/   /    ^ ^       \____      )                                   
+         \___--"                    \_____ )                                  
+                                          "
+"""
         super().__init__(name="Dragon", hp=200, attack=200, defense=200, 
         gold_reward=200, 
-        intro_text="A Terrifiying Dragon Looms over you. ")
+        intro_text="A Terrifiying Dragon Looms over you. ", ascii_art=art
+        )
 
 class Slime(Monster):
 
     def __init__(self):
+        art = r"""
+          .-------.
+        .'  o   o  `.
+       /   .-----.   \
+      |  .'       `.  |
+      `-'-----------'-'
+        """
         super().__init__(name="Slime", hp=20, attack=5, defense=30,
         gold_reward=20,
-        intro_text="A Gooey Slime blocks your path. "
+        intro_text="A Gooey Slime blocks your path. ",
+        ascii_art=art
         )
 
 class Skeleton(Monster):
 
     def __init__(self):
+        art = r"""      
+          .-.
+         (o.o)
+          |=|
+         __|__
+       //.=|=.\\
+      // .=|=. \\
+      \\ .=|=. //
+       \\(_=_)//
+        (:| |:)
+         || ||
+         () ()
+         || ||
+         || ||
+    l42 ==' '=="""
         super().__init__(name="Skeleton", hp=20, attack=20, defense=0,
         gold_reward=30,
-        intro_text="A Skeleton blocks your path. "
+        intro_text="A Skeleton blocks your path. ",
+        ascii_art=art
         )
 
 
@@ -231,10 +281,12 @@ def pause(seconds=0.7):
 
 #main game loop
 def run_combat(player, enemy): #combat loop
+    if enemy.ascii_art:
+        print(enemy.ascii_art)
+    print(f"\n{enemy.intro_text}")
+    pause(2)
 
     #changing my combat loop out of the play game function and into its own seperate function
-
-    print(f"\n{enemy.intro_text}")
 
     while enemy.is_alive() and player.is_alive():
         print("n\ ")

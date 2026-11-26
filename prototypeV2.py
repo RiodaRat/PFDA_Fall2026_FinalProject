@@ -190,9 +190,11 @@ def get_random_enemy():
     enemy_pool = [Goblin, Skeleton, Slime, Dragon]
     weights = [41, 32, 22, 5]
     chosen_enemy = random.choices(enemy_pool, weights=weights, k=1)[0]
-    return chosen_enemy
+    return chosen_enemy() # added () to instantiate the monster
 
 def enemy_turn(player, enemy):
+
+
     if not enemy.is_alive():
         return
 
@@ -216,6 +218,9 @@ def enemy_turn(player, enemy):
     player.hp = max(0, player.hp - damage)
     print(f"{enemy.name} hits you for {damage} Damage! (HP: {player.hp}/{player.max_hp})")
 
+def pause(seconds=0.7):
+    time.sleep(seconds)
+
 
 #main game loop
 def run_combat(player, enemy): #combat loop
@@ -236,11 +241,14 @@ def run_combat(player, enemy): #combat loop
             damage = max(1, player.attack - enemy.defense)
             enemy.hp -= damage
             print(f"\nYou strike the {enemy.name} for {damage} Points of Physical Damage! The {enemy.name} has {enemy.hp}/{enemy.max_hp} HP left. ")
+            pause(0.7)
 
         elif action == '2':
             player.defense += 10
             print(f"\nYou brace for the enemies attack. ")
+            pause(0.6)
             enemy_turn(player, enemy)
+            pause(0.8)
             player.defense -= 10
 
         elif action == '3':
@@ -249,9 +257,11 @@ def run_combat(player, enemy): #combat loop
                 war_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if war_action == '1':
                     player.parry()
+                    pause(0.8)
                     enemy_turn(player, enemy)
                 elif war_action == '2':
                     player.heal()
+                    pause(0.8)
                     enemy_turn(player, enemy)
                 elif war_action == '3':
                     continue
@@ -263,9 +273,11 @@ def run_combat(player, enemy): #combat loop
                 arch_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if arch_action == '1':
                     player.try_dodge()
+                    pause(0.8)
                     enemy_turn(player, enemy)
                 elif arch_action == '2':
                     player.critical_strike()
+                    pause(0.8)
                     enemy_turn(player, enemy)
                 elif arch_action == '3':
                     continue
@@ -277,9 +289,11 @@ def run_combat(player, enemy): #combat loop
                 wiz_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if wiz_action == '1':
                     player.cast_mana_blast()
+                    pause(0.8)
                     enemy_turn(player, enemy)
                 elif wiz_action == '2':
                     player.refill_mana()
+                    pause(0.8)
                     enemy_turn(player, enemy)
                 elif wiz_action == '3':
                     continue
@@ -291,6 +305,7 @@ def run_combat(player, enemy): #combat loop
                 bar_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if bar_action == '1':
                     player.enter_rage()
+                    pause(0.8)
                     enemy_turn(player, enemy)
                 elif bar_action == '3':
                     continue

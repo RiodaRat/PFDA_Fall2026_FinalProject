@@ -242,6 +242,9 @@ def run_combat(player, enemy): #combat loop
             enemy.hp -= damage
             print(f"\nYou strike the {enemy.name} for {damage} Points of Physical Damage! The {enemy.name} has {enemy.hp}/{enemy.max_hp} HP left. ")
             pause(0.7)
+            if enemy.is_alive():
+                enemy_turn(player, enemy)
+                pause(0.7)
 
         elif action == '2':
             player.defense += 10
@@ -276,7 +279,7 @@ def run_combat(player, enemy): #combat loop
                     pause(0.8)
                     enemy_turn(player, enemy)
                 elif arch_action == '2':
-                    player.critical_strike()
+                    player.critical_strike(enemy)
                     pause(0.8)
                     enemy_turn(player, enemy)
                 elif arch_action == '3':
@@ -288,7 +291,7 @@ def run_combat(player, enemy): #combat loop
                 print("\n Your SPECIAL actions include. [1] to MANA BLAST and [2] to REFILL. ")
                 wiz_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if wiz_action == '1':
-                    player.cast_mana_blast()
+                    player.cast_mana_blast(enemy)
                     pause(0.8)
                     enemy_turn(player, enemy)
                 elif wiz_action == '2':
@@ -331,7 +334,7 @@ def run_combat(player, enemy): #combat loop
 
     if player.is_alive() and not enemy.is_alive():
         player.gold += enemy.gold_reward
-        print(f"\nVictory! You defeated {enemy.name} and got {enemy.gold_reward}")
+        print(f"\nVictory! You defeated {enemy.name} and got {enemy.gold_reward} Gold! ")
         return True
 
     return False

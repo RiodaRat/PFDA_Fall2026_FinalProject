@@ -60,7 +60,7 @@ class Archer(Player): #archer class and stats with specific actions
     def critcal_strike(self, enemy):
         num = random.random()
         if self.crit_chance > num:
-            crit_damage = 60
+            crit_damage, rolls = roll_dice(2, 10, modifier=self.attack // 2)
             enemy.hp -= crit_damage
             print(f"You Steady your bow, fire . . . And get a CRITICAL HIT!! the {enemy.name} was dealt {crit_damage} points of damage! ")
 
@@ -78,7 +78,7 @@ class Wizard(Player): #wizard class and stats with specific actions
         #consume mana to deal heavy damage to enemy
         if self.mana >= 10:
             self.mana -= 10
-            magic_damage = 40
+            magic_damage, rolls = roll_dice(2, 8, modifier=self.attack)
             enemy.hp -= magic_damage
             print(f"You Channel arcane energy to deal a magic blast! the {enemy.name} was dealt {magic_damage} points of magic damage! You have {self.mana} Points of Mana left. ")
             return True
@@ -164,6 +164,11 @@ class Skeleton(Monster):
 
 
 #game functions
+def roll_dice(num_dice, sides, modifier=0):
+    rolls = [random.randint(1, sides) for _ in range(num_dice)]
+    total = max(1, sum(rolls) + modifier)
+    return total, rolls
+
 def invalid(): #function for when an option is invalid
     print("INVALID OPTION!! ")
     return
@@ -214,12 +219,14 @@ def enemy_turn(player, enemy):
             return
         print("Your dodge Missed. ")
 
-    damage = max(1, enemy.attack - player.defense)
+    raw_roll, rolls = roll_dice(1, 8, modifier=enemy.attack // 2)
+    damage = max(3, raw_roll - (player.defense // 4))
     player.hp = max(0, player.hp - damage)
     print(f"{enemy.name} hits you for {damage} Damage! (HP: {player.hp}/{player.max_hp})")
 
 def pause(seconds=0.7):
     time.sleep(seconds)
+
 
 
 #main game loop
@@ -238,7 +245,8 @@ def run_combat(player, enemy): #combat loop
         action = input("CHOOSE YOUR ACTION!! ")
 
         if action == '1':
-            damage = max(1, player.attack - enemy.defense)
+            raw_roll, rolls = roll_dice(1, 8, modifier=player.attack // 2)
+            damage = max(2, raw_roll - (enemy.defense // 3))
             enemy.hp -= damage
             print(f"\nYou strike the {enemy.name} for {damage} Points of Physical Damage! The {enemy.name} has {enemy.hp}/{enemy.max_hp} HP left. ")
             pause(0.7)

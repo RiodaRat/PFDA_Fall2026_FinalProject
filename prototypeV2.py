@@ -1,6 +1,7 @@
 import random
 import time
 
+
 #this is where I will be prototyping my code up until the final version
 
 class Player: #player class and stats
@@ -23,10 +24,12 @@ class Warrior(Player): #warrior class and stats and specific actions
         super().__init__(name, hp=100, attack=20, defense=20)
         self.class_name = "Warrior"
         self.parry_chance = 0.30
+        self.parrying = False
 
     def parry(self):
         #potential to parry enemy attack and recieve no damage
-        return random.random() < self.parry_chance
+        self.parrying = True
+        print("You raise your shield to parry. ")
         
 
     def heal(self):
@@ -47,9 +50,11 @@ class Archer(Player): #archer class and stats with specific actions
         self.class_name = "Archer"
         self.dodge_chance = 0.30
         self.crit_chance = 0.30
+        self.dodging = False
 
     def try_dodge(self):
-        return random.random() < self.dodge_chance
+        self.dodging = True
+        print("You get ready to dodge the enemies attack. ")
 
     def critcal_strike(self, enemy):
         num = random.random()
@@ -82,7 +87,7 @@ class Wizard(Player): #wizard class and stats with specific actions
 
     def refill_mana(self):
         #refills mana gauge but leaves you open
-        self.mana += 10
+        self.mana = min(100, self.mana + 10)
         print(f"You channel arcane energy to refill your Mana. You now have {self.mana} Points of Mana. ")
 
 class Barbarian(Player): #barbarian class and stats with specific actions
@@ -133,18 +138,17 @@ class Goblin(Monster): #monster class and stats
 class Dragon(Monster):
 
     def __init__(self):
-        super().__init__(name="Dragon", hp=200, attack=200, defense=200,
-        gold_reward=200
-        intro_text="A Terrifiying Dragon Looms over you. "
-        )
+        super().__init__(name="Dragon", hp=200, attack=200, defense=200, 
+        gold_reward=200, 
+        intro_text="A Terrifiying Dragon Looms over you. ")
 
 
 
 class Slime(Monster):
 
     def __init__(self):
-        super().__init__(name="Slime", hp=20, attack=5, defense=30
-        gold_reward=20
+        super().__init__(name="Slime", hp=20, attack=5, defense=30,
+        gold_reward=20,
         intro_text="A Gooey Slime blocks your path. "
         )
 
@@ -153,8 +157,8 @@ class Slime(Monster):
 class Skeleton(Monster):
 
     def __init__(self):
-        super().__init__(name="Skeleton", hp=20, attack=20, defense=0
-        gold_reward=30
+        super().__init__(name="Skeleton", hp=20, attack=20, defense=0,
+        gold_reward=30,
         intro_text="A Skeleton blocks your path. "
         )
 
@@ -188,18 +192,41 @@ def get_random_enemy():
     chosen_enemy = random.choices(enemy_pool, weights=weights, k=1)[0]
     return chosen_enemy
 
+def enemy_turn(player, enemy):
+    if not enemy.is_alive():
+        return
+
+    if isinstance(player, Warrior) and player.parrying:
+        player.parrying = False
+        if random.random() < player.parry_chance:
+            counter_dmg = max(1, player.attack // 2)
+            enemy.hp -= counter_dmg
+            print("You successfully parry the enemies attack! ")
+            return
+        print("You missed your parry. ")
+
+    if isinstance(player, Archer) and player.dodging:
+        player.dodging = False
+        if random.random() < player.dodge_chance:
+            print("You successfully dodge the attack and take no damage. ")
+            return
+        print("Your dodge Missed. ")
+
+    damage = max(1, enemy.attack - player.defense)
+    player.hp = max(0, player.hp - damage)
+    print(f"{enemy.name} hits you for {damage} Damage! (HP: {player.hp}/{player.max_hp})")
+
 def run_combat(player, enemy): #combat loop
 
     #changing my combat loop out of the play game function and into its own seperate function
 
-    print(f"\nA wild {enemy.name} blocks your path! ")
+    print(f"\n{enemy.intro_text}")
 
     while enemy.is_alive() and player.is_alive():
         print("n\ ")
-        print("----------------------------------------------------------")
+        print("----------------------------------------------------------------------------")
         print(f"   COMBAT!! {player.name} (HP: {player.hp}/{player.max_hp}) VS {enemy.name} (HP: {enemy.hp}/{enemy.max_hp})   ")
-        print("----------------------------------------------------------")
-        
+        print("----------------------------------------------------------------------------")
         print("\n ACTIONS: [1] to ATTACK, [2] to DEFEND, [3] to SPECIAL, [4] to SURRENDER ")
         action = input("CHOOSE YOUR ACTION!! ")
 
@@ -211,6 +238,8 @@ def run_combat(player, enemy): #combat loop
         elif action == '2':
             player.defense += 10
             print(f"\nYou brace for the enemies attack. ")
+            enemy_turn(player, enemy)
+            player.defense -= 10
 
         elif action == '3':
             if player.class_name == "Warrior":
@@ -218,8 +247,10 @@ def run_combat(player, enemy): #combat loop
                 war_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if war_action == '1':
                     player.parry()
+                    enemy_turn(player, enemy)
                 elif war_action == '2':
                     player.heal()
+                    enemy_turn(player, enemy)
                 elif war_action == '3':
                     continue
                 else:
@@ -230,8 +261,10 @@ def run_combat(player, enemy): #combat loop
                 arch_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if arch_action == '1':
                     player.try_dodge()
+                    enemy_turn(player, enemy)
                 elif arch_action == '2':
                     player.critical_strike()
+                    enemy_turn(player, enemy)
                 elif arch_action == '3':
                     continue
                 else:
@@ -242,8 +275,10 @@ def run_combat(player, enemy): #combat loop
                 wiz_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if wiz_action == '1':
                     player.cast_mana_blast()
+                    enemy_turn(player, enemy)
                 elif wiz_action == '2':
                     player.refill_mana()
+                    enemy_turn(player, enemy)
                 elif wiz_action == '3':
                     continue
                 else:
@@ -254,6 +289,7 @@ def run_combat(player, enemy): #combat loop
                 bar_action = input("CHOOSE YOUR ACTION!! or press [3] to back out. ")
                 if bar_action == '1':
                     player.enter_rage()
+                    enemy_turn(player, enemy)
                 elif bar_action == '3':
                     continue
                 else:
@@ -270,11 +306,24 @@ def run_combat(player, enemy): #combat loop
                 continue
             else:
                 invalid()
+        else:
+            invalid()
+        
+    if isinstance(player, Barbarian):
+        player.reset_rage()
+
+    if player.is_alive() and not enemy.is_alive():
+        player.gold += enemy.gold_reward
+        print(f"\nVictory! You defeated {enemy.name} and got {enemy.gold_reward}")
+        return True
+
+    return False
+
 
 
 def trigger_random_event(player): #function to generate random events 
-    event_type = random.choices(["enemy", "treasure", "trap", "shop"],
-    weights=[50, 20, 15, 15], k=1
+    event_type = random.choices(["enemy", "treasure", "trap"],
+    weights=[50, 25, 20], k=1
     )[0]
 
     if event_type == "enemy":
@@ -293,14 +342,41 @@ def trigger_random_event(player): #function to generate random events
         player.hp -= trap_dmg
         print(f"\nOH NOOO! You fell into a trap and took {trap_dmg} Points of damage. ")
 
-    elif event_type == "shop":
-        print(f"\nYou find a shop offering you items to trade. ")
 
-
-def march_through_dungeon(player, goal_distance=200):
+def march_through_dungeon(player, goal_distance):
     distance = 0
-    
+    march_lines = [
+        "You press on deeper into the dungeon you go . . . ",
+        "Your torch flickers as you keep moving forward . . . ",
+        "Footsteps echo ahead as you march on . . . ",
+    ]
 
+    print(f"\nWelcome, {player.name} the {player.class_name}! Your Journey begins as you step past the dungeon gates . . . ")
+
+    while player.is_alive() and distance < goal_distance:
+        step = random.randint(15, 30)
+        distance = min(goal_distance, distance + step)
+        print(random.choice(march_lines))
+        time.sleep(0.7)
+
+        if random.random() < 0.65:
+            trigger_random_event(player)
+
+        else:
+            print("You march on . . . ")
+
+        if not player.is_alive():
+            break
+
+        if distance < goal_distance:
+            choice = input("Press [ENTER] to keep marching or [Q] to leave. ").lower()
+            if choice == "q":
+                print("You turn back and leave the dungeon. ")
+                break
+    
+    if player.is_alive() and distance >= goal_distance:
+        print(f"\nCONGRATS! You reached the end of the dungeon with {player.gold} Gold! ")
+        
 
 def play_game(): #main game loop
     print("=================================")
@@ -309,98 +385,14 @@ def play_game(): #main game loop
 
     hero_name = input("What is your hero's name?: ")
     player = choose_class(hero_name)
-
-    print(f"\nWelcome, {hero_name} the {player.class_name}! Your Journey begins as you step past the dungeon gates . . . ")
-
-    #coordinate system for player position and dunegon map
-    dungeon_map = {}
-    player_pos = [0,0]
-
-    #beginning safe point
-    dungeon_map[tuple(player_pos)] = {"visited": True, "event": "start"}
-
-    #main game loop
-    while player.is_alive():
-        print(f"\n-------------------------------------")
-        print(f"Current Position: {player_pos} | HP: {player.hp}/{player.max_hp} | Gold: {player.gold}")
-        print(f"-------------------------------------")
-        #movement
-        print("\n")
-        move = input("Move [W: Up, S: Down, D: Right, A: Left] or [Q: Quit]: ").lower()
-
-        if move == 'q':
-            print("Retreating from the dungeon . . . See you next time!")
-            break
-
-        #calculate new position
-        new_pos = list(player_pos)
-        if move == 'w':
-            new_pos[1] += 1
-        elif move == 's':
-            new_pos[1] -= 1
-        elif move == 'd':
-            new_pos[0] += 1
-        elif move == 'a':
-            new_pos[0] -= 1
-
-        else:
-            print("INVALID OPTION!! ")
-            continue
-
-        #update player position
-        player_pos = new_pos
-        coord_key = tuple(player_pos)
-
-        #check if room has been visited before
-        if coord_key not in dungeon_map:
-            event = generate_random_events()
-            dungeon_map[coord_key] = {"visited": True, "event": event}
-
-            print(f"\n[Exploring new territory at {player_pos}]")
-
-            if event == "monster":
-                print(f"\nA wild Goblin Jumps out at you and challenges you to a fight!")
-                enemy = Goblin()
-
-                #combat loop
-                while enemy.is_alive() and player.is_alive():
-                    action = input("Combat actions --> [A] to attack or [R] to run: ").lower()
-
-                    if action == 'a': #player attacks enemy 
-                        
-
-                        if enemy.is_alive(): #enemy counter attacks if still alive
-                            damage_to_player = max(1, enemy.attack - player.defense)
-                            player.hp -= damage_to_player
-                            print(f"\nThe Goblin slashes back for {damage_to_player} damage! Your HP is now: {max(0, player.hp)})")
-
-                    elif action == 'r':
-                        print("\nYou managed to scramble away from the fight!")
-                        break
-
-                    else:
-                        print("INVALID OPTION!! ")
-
-                if not enemy.is_alive():
-                    print("\nVictory! You defeated the Goblin and looted 20 gold. ")
-                    player.gold += 20
-
-            elif event == "treasure":
-                print("\nYou stumble upon a treasure chest and gain 30 gold. ")
-                player.gold += 30
-
-            else:
-                print("\nThe room is Quiet and empty, perfect place to catch your breath. ")
-
-        else:
-            print(f"\nYou step into a familiar room you have been in already. ")
+    march_through_dungeon(player, goal_distance=1000)
 
     #end game check
     if not player.is_alive():
         print("\nGAME OVER! You died in the dungeon . . . ")
 
     else:
-        print(f"\nThe Game closed and you finished with {player.gold} gold. ")
+        print(f"\nRUN COMPLETE: Final Gold: {player.gold}")
 
 if __name__ == "__main__":
     play_game()

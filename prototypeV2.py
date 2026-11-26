@@ -4,6 +4,7 @@ import time
 
 #this is where I will be prototyping my code up until the final version
 
+#player classes
 class Player: #player class and stats
 
     def __init__(self, name, hp, attack, defense):
@@ -112,6 +113,9 @@ class Barbarian(Player): #barbarian class and stats with specific actions
             self.raging = False
             print("The rage subsides and you return to normal. ")
 
+
+
+#monster classes
 class Monster:
 
     def __init__(self, name, hp, attack, defense, gold_reward, intro_text):
@@ -126,7 +130,6 @@ class Monster:
     def is_alive(self):
         return self.hp > 0
 
-
 class Goblin(Monster): #monster class and stats
 
     def __init__(self):
@@ -134,15 +137,12 @@ class Goblin(Monster): #monster class and stats
         intro_text="A scrappy Goblin blocks your path! "
         )
 
-  
 class Dragon(Monster):
 
     def __init__(self):
         super().__init__(name="Dragon", hp=200, attack=200, defense=200, 
         gold_reward=200, 
         intro_text="A Terrifiying Dragon Looms over you. ")
-
-
 
 class Slime(Monster):
 
@@ -151,8 +151,6 @@ class Slime(Monster):
         gold_reward=20,
         intro_text="A Gooey Slime blocks your path. "
         )
-
-
 
 class Skeleton(Monster):
 
@@ -164,6 +162,8 @@ class Skeleton(Monster):
 
 
 
+
+#game functions
 def invalid(): #function for when an option is invalid
     print("INVALID OPTION!! ")
     return
@@ -216,6 +216,8 @@ def enemy_turn(player, enemy):
     player.hp = max(0, player.hp - damage)
     print(f"{enemy.name} hits you for {damage} Damage! (HP: {player.hp}/{player.max_hp})")
 
+
+#main game loop
 def run_combat(player, enemy): #combat loop
 
     #changing my combat loop out of the play game function and into its own seperate function
@@ -319,8 +321,6 @@ def run_combat(player, enemy): #combat loop
 
     return False
 
-
-
 def trigger_random_event(player): #function to generate random events 
     event_type = random.choices(["enemy", "treasure", "trap"],
     weights=[50, 25, 20], k=1
@@ -341,7 +341,6 @@ def trigger_random_event(player): #function to generate random events
         trap_dmg = random.randint(5, 15)
         player.hp -= trap_dmg
         print(f"\nOH NOOO! You fell into a trap and took {trap_dmg} Points of damage. ")
-
 
 def march_through_dungeon(player, goal_distance):
     distance = 0
@@ -378,6 +377,7 @@ def march_through_dungeon(player, goal_distance):
         print(f"\nCONGRATS! You reached the end of the dungeon with {player.gold} Gold! ")
         
 
+#main game function
 def play_game(): #main game loop
     print("=================================")
     print("  DUNGEON CRAWLER: PROTOTYPE V2  ")

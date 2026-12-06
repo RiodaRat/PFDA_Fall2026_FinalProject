@@ -1,4 +1,4 @@
-This is my README file where all my notes and planning for the project and basically anything that is relevant to this project goes here
+you may use my dungeon crawler project whoever you see fit. I, The creator, give you full permission to change it, publish it,
+and do whatever ONLY if you credit me in your README file. 
 
-
-
+creator name: RiodaRat

@@ -1,11 +1,8 @@
 import pygame
 import random
-import time
 
 
-#this is where I will be prototyping my code up until the final version
-
-#pygame stuff
+#PYGAME INTIAL VARIABLES
 pygame.init()
 width, height = 860, 560
 screen = pygame.display.set_mode((width, height)) #has to be a tuple
@@ -17,7 +14,7 @@ font = pygame.font.SysFont("arial", 22)
 small_font = pygame.font.SysFont("arial", 16)
 art_font = pygame.font.SysFont("courier", 11)
 
-#colors
+#COLORS
 bg_dark = (24,24,32)
 panel_grey = (42,42,56)
 panel_light = (58, 58, 76)
@@ -31,7 +28,7 @@ btn_color = (70, 70, 98)
 btn_special = (95, 65, 125)
 btn_danger = (145, 55, 55)
 
-#pygame functions
+#PYGAME FUNCTIONS FOR HP, BUTTONS, AND ART
 def draw_hp_bar(surface, x, y, w, h, current_hp, max_hp):
     pygame.draw.rect(surface, red, (x, y, w, h))
     if max_hp > 0 and current_hp > 0:
@@ -55,8 +52,8 @@ def draw_ascii_art(surface, art_str, x, y, color=green):
 
 
 
-#player classes
-class Player: #player class and stats
+#PLAYER CLASSES
+class Player: #BASE PLAYER STATS
 
     def __init__(self, name, hp, attack, defense):
         self.name = name
@@ -168,8 +165,8 @@ class Barbarian(Player): #barbarian class and stats with specific actions
             return "The rage subsides and you return to normal. "
 
 
-#monster classes
-class Monster:
+#MONSTER CLASSES
+class Monster: # BASE MONSTER CLASS
 
     def __init__(self, name, hp, attack, defense, gold_reward, intro_text, ascii_art=""):
         self.name = name
@@ -184,7 +181,7 @@ class Monster:
     def is_alive(self):
         return self.hp > 0
 
-class Goblin(Monster): #monster class and stats
+class Goblin(Monster): #GOBLIN MONSTER
 
     def __init__(self):
         art = r"""
@@ -203,7 +200,7 @@ class Goblin(Monster): #monster class and stats
         intro_text="A scrappy Goblin blocks your path! ", ascii_art=art
         )
 
-class Dragon(Monster):
+class Dragon(Monster): #DRAGON / BOSS MONSTER
 
     def __init__(self):
         art = r"""
@@ -223,7 +220,7 @@ Art by     \__         (_./  /
         intro_text="A Terrifiying Dragon Looms over you. ", ascii_art=art
         )
 
-class Slime(Monster):
+class Slime(Monster): #SLIME MONSTER
 
     def __init__(self):
         art = r"""
@@ -239,7 +236,7 @@ class Slime(Monster):
         ascii_art=art
         )
 
-class Skeleton(Monster):
+class Skeleton(Monster): #SKELETON MONSTER
 
     def __init__(self):
         art = r"""      
@@ -265,19 +262,19 @@ class Skeleton(Monster):
 
 
 
-#game functions and logic helpers
-def roll_dice(num_dice, sides, modifier=0):
+#GAME FUNCTIONS AND LOGIC HELPERS
+def roll_dice(num_dice, sides, modifier=0): #DICE FUNCTION FOR DETERMINING RANDOM DAMAGE MODIFIED WITH BOTH MONSTER AND PLAYER STATS
     rolls = [random.randint(1, sides) for _ in range(num_dice)]
     total = max(1, sum(rolls) + modifier)
     return total, rolls
 
-def get_random_enemy():
+def get_random_enemy(): #GETS A RANDOM ENEMY FOR COMBAT ENCOUNTER
     enemy_pool = [Goblin, Skeleton, Slime, Dragon]
     weights = [41, 32, 22, 5]
     chosen_enemy = random.choices(enemy_pool, weights=weights, k=1)[0]
     return chosen_enemy() # added () to instantiate the monster
 
-def enemy_turn(player, enemy, temp_def_bonus=0):
+def enemy_turn(player, enemy, temp_def_bonus=0): #FUNCTION FOR ENEMIES TURN LOGIC
 
     if not enemy.is_alive():
         return ""
@@ -307,7 +304,7 @@ def enemy_turn(player, enemy, temp_def_bonus=0):
     return (f"{enemy.name} hits you for {damage} Damage!"
             f" (HP: {player.hp}/{player.max_hp})")
 
-def finish_combat_if_ended(player, enemy):
+def finish_combat_if_ended(player, enemy): #FUNCTION TO END COMBAT
     if not enemy.is_alive():
         if isinstance(player, Barbarian):
             player.reset_rage()
@@ -326,8 +323,8 @@ def finish_combat_if_ended(player, enemy):
 
 
 
-#main game loop
-def main():
+#MAIN GAME LOOP
+def main(): 
     global screen
     if not pygame.get_init():
         pygame.init()

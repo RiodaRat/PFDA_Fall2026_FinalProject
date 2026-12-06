@@ -57,7 +57,7 @@ class Archer(Player): #archer class and stats with specific actions
         self.dodging = True
         print("You get ready to dodge the enemies attack. ")
 
-    def critcal_strike(self, enemy):
+    def critical_strike(self, enemy):
         num = random.random()
         if self.crit_chance > num:
             crit_damage, rolls = roll_dice(2, 10, modifier=self.attack // 2)
@@ -283,13 +283,13 @@ def pause(seconds=0.7):
 def run_combat(player, enemy): #combat loop
     if enemy.ascii_art:
         print(enemy.ascii_art)
-    print(f"\n{enemy.intro_text}")
+    print(f"{enemy.intro_text}")
     pause(2)
 
     #changing my combat loop out of the play game function and into its own seperate function
 
     while enemy.is_alive() and player.is_alive():
-        print("n\ ")
+        print()
         print("----------------------------------------------------------------------------")
         print(f"   COMBAT!! {player.name} (HP: {player.hp}/{player.max_hp}) VS {enemy.name} (HP: {enemy.hp}/{enemy.max_hp})   ")
         print("----------------------------------------------------------------------------")
